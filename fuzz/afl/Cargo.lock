@@ -61,7 +61,7 @@ checksum = "d45db016d36b838f563236e9193d0ee6ce38f3f68b6c94e914b4929c96bbb890"
 
 [[package]]
 name = "google-brotli-ffi"
-version = "0.1.0"
+version = "0.5.23"
 dependencies = [
  "cc",
 ]
@@ -104,7 +104,7 @@ dependencies = [
 
 [[package]]
 name = "mbrotli-ffi"
-version = "0.2.4"
+version = "0.5.23"
 dependencies = [
  "borrowed-buf",
  "mbrotli",
