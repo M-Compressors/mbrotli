@@ -1,8 +1,11 @@
 name: Release
 
-# Run by hand: pick a `v*` tag in "Use workflow from". The crate is published
-# through crates.io trusted publishing, so no API token is stored; the job
-# exchanges its GitHub OIDC identity for a short-lived crates.io token.
+# Run by hand: pick a `v*` tag in "Use workflow from". Every publishable
+# workspace member (`mbrotli`, `mbrotli-ffi`; `google-brotli-ffi` is
+# `publish = false`) is published through crates.io trusted publishing, so no
+# API token is stored; the job exchanges its GitHub OIDC identity for a
+# short-lived crates.io token. Each crate needs this repository and workflow
+# registered as its trusted publisher on crates.io.
 on:
   workflow_dispatch:
 
@@ -11,7 +14,7 @@ env:
 
 jobs:
   publish:
-    name: publish mbrotli to crates.io
+    name: publish the workspace to crates.io
     runs-on: ubuntu-latest
     # Must match the environment configured for the trusted publisher on
     # crates.io; protection rules on it can require an approval.
@@ -29,17 +32,23 @@ jobs:
         with:
           submodules: recursive
       - uses: dtolnay/rust-toolchain@stable
-      - name: check the tag matches the package version
+      # The members inherit `[workspace.package]`'s version, so they share
+      # it; check every publishable one (`publish` is null, or a registry
+      # list, unless the manifest says `publish = false`).
+      - name: check the tag matches the package versions
         run: |
-          version=$(cargo metadata --no-deps --format-version 1 \
-            | jq -r '.packages[] | select(.name == "mbrotli") | .version')
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match mbrotli $version."
+          mismatched=$(cargo metadata --no-deps --format-version 1 \
+            | jq -r --arg tag "$GITHUB_REF_NAME" \
+              '.packages[] | select(.publish != []) | select("v\(.version)" != $tag) | "\(.name) \(.version)"')
+          if [ -n "$mismatched" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match: $mismatched"
             exit 1
           fi
       - uses: rust-lang/crates-io-auth-action@v1
         id: auth
-      # Publishing verifies the packaged crate by building it first.
-      - run: cargo publish --package mbrotli
+      # Publishing verifies each packaged crate by building it first. The
+      # members go out in dependency order (mbrotli before mbrotli-ffi), and
+      # `publish = false` members are skipped.
+      - run: cargo publish --workspace --locked
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

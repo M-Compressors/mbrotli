@@ -1,12 +1,12 @@
 [package]
 name = "mbrotli"
-version = "0.5.23"
-edition = "2024"
-rust-version = "1.89"
-license = "MIT OR Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
 description = "Fast Brotli (RFC 7932 and RFC 9841) compression and decompression in safe Rust; encoding is byte-identical to Google's reference encoder"
-repository = "https://github.com/M-Compressors/mbrotli"
-homepage = "https://m-compressors.github.io/mbrotli/"
+repository.workspace = true
+homepage.workspace = true
 documentation = "https://docs.rs/mbrotli"
 readme = "README.md"
 keywords = ["brotli", "compression", "encoder", "simd"]
@@ -24,9 +24,8 @@ exclude = [
 ]
 
 [dependencies.fearless_simd]
-version = "1"
+workspace = true
 optional = true
-default-features = false
 
 # `#[simd]` enters a token's feature context with each argument passed
 # separately, where `Simd::vectorize` moves them into one closure struct.
@@ -42,16 +41,14 @@ default-features = false
 features = ["prefetch"]
 
 [dependencies.thiserror]
-version = "2"
+workspace = true
 optional = true
-default-features = false
 
 # Safe bookkeeping for the decoder's uninitialized one-shot destination: its
 # filled prefix is readable history without `unsafe` in this crate.
 [dependencies.borrowed-buf]
-version = "0.1.1"
+workspace = true
 optional = true
-default-features = false
 
 [dependencies.libm]
 version = "0.2"
@@ -61,7 +58,7 @@ optional = true
 # the proc-macro crate into its tree; every `#[hotpath::measure]` anchor in
 # `src/` is written as `#[cfg_attr(feature = "hotpath", hotpath::measure)]`.
 [dependencies.hotpath]
-version = "0.33.1"
+workspace = true
 optional = true
 
 [dev-dependencies]
@@ -70,20 +67,19 @@ tempfile = "3.27"
 
 # Retain the independent scalar oracle only for development builds.
 [dev-dependencies.fearless_simd]
-version = "1"
-default-features = false
+workspace = true
 features = ["force_support_fallback", "std"]
 
 [dev-dependencies.criterion]
-version = "0.8"
+workspace = true
 
 # Criterion adapter for `hotpath-criterion.yml`.
 [dev-dependencies.hotpath]
-version = "0.33.1"
+workspace = true
 features = ["criterion-0-8"]
 
 [dev-dependencies.google-brotli-ffi]
-path = "brotli-ffi"
+workspace = true
 
 [[bench]]
 name = "compress"
@@ -140,8 +136,53 @@ hotpath-cloud = ["hotpath", "hotpath/hotpath-cloud"]
 members = ["brotli-ffi", "mbrotli-ffi"]
 # The fuzz packages pull in AFL's and libFuzzer's runtimes; keeping them out of
 # the workspace leaves `cargo test` and `cargo clippy` unaffected by them.
+# Excluded packages cannot inherit from `[workspace.package]` or
+# `[workspace.dependencies]`, so they keep their own fields.
 exclude = ["fuzz/afl", "fuzz/libfuzzer"]
 resolver = "3"
+
+# Metadata the member crates inherit with `<field>.workspace = true`. A
+# release bumps `version` here and the `mbrotli` entry of
+# `[workspace.dependencies]` together.
+[workspace.package]
+version = "0.5.23"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/M-Compressors/mbrotli"
+homepage = "https://m-compressors.github.io/mbrotli/"
+
+# Dependencies shared by the members, inherited with `workspace = true`.
+# Default features are off wherever a member needs them off; members that
+# want them name the features they use.
+[workspace.dependencies.mbrotli]
+path = "."
+version = "0.5.23"
+default-features = false
+
+[workspace.dependencies.google-brotli-ffi]
+path = "brotli-ffi"
+
+[workspace.dependencies.fearless_simd]
+version = "1"
+default-features = false
+
+[workspace.dependencies.thiserror]
+version = "2"
+default-features = false
+
+[workspace.dependencies.borrowed-buf]
+version = "0.1.1"
+default-features = false
+
+[workspace.dependencies.hotpath]
+version = "0.33.1"
+
+[workspace.dependencies.criterion]
+version = "0.8"
+
+[workspace.dependencies.cc]
+version = "1.2"
 
 [[bench]]
 name = "parallel"

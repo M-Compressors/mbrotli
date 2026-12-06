@@ -1,12 +1,12 @@
 [package]
 name = "mbrotli-ffi"
-version = "0.2.4"
-edition = "2024"
-rust-version = "1.89"
-license = "MIT OR Apache-2.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
 description = "C ABI for mbrotli: one-shot and streaming Brotli compression and decompression"
-repository = "https://github.com/M-Compressors/mbrotli"
-homepage = "https://github.com/M-Compressors/mbrotli"
+repository.workspace = true
+homepage.workspace = true
 readme = "README.md"
 keywords = ["brotli", "compression", "ffi", "c"]
 categories = ["compression", "external-ffi-bindings"]
@@ -18,24 +18,22 @@ include = ["src/**", "include/**", "examples/**", "README.md", "LICENSE-MIT", "L
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies.mbrotli]
-path = ".."
-version = "0.5.23"
-default-features = false
+workspace = true
 features = ["std", "compression", "decompression"]
 
 # Zeroes small C destinations into initialized slices without `unsafe`.
 [dependencies.borrowed-buf]
-version = "0.1.1"
-default-features = false
+workspace = true
 
 [dependencies.thiserror]
-version = "2"
+workspace = true
+features = ["std"]
 
 [dev-dependencies.google-brotli-ffi]
-path = "../brotli-ffi"
+workspace = true
 
 [dev-dependencies.criterion]
-version = "0.8"
+workspace = true
 
 [[bench]]
 name = "one_shot"

@@ -38,7 +38,7 @@ Codec-test checkouts include vendored submodules. Local commands are in
 | `ci-miri.yml` | Every tag, manual | SIMD and uninitialized-memory tests on x86-64 (`x86-64-v3`) and ARM64, four shards each; experimental decoder goldens |
 | `ci-sanitizer.yml` | Every tag, manual | AddressSanitizer: SIMD and uninitialized-memory tests on x86-64 and ARM64, plus integration tests |
 | `ci-decompressor-heavy.yml` | `v*` tag, manual | Actual 25–30-bit history and counters beyond 4 GiB in four decoder profiles |
-| `release.yml` | Manual, from a `v*` tag | Publishes `mbrotli` to crates.io through trusted publishing |
+| `release.yml` | Manual, from a `v*` tag | Publishes the workspace (`mbrotli`, `mbrotli-ffi`) to crates.io through trusted publishing |
 | `pages.yml` | Documentation or codec-source changes on master and pull requests; manual | Builds mdBook, checks links/anchors, runs recipes; publishes only master |
 
 ```mermaid
@@ -59,7 +59,7 @@ flowchart TD
     Manual --> Decoder
     Manual --> Bench[benchmarks]
     Manual --> Coverage[std tests plus no_std overrides]
-    Manual --> Publish[release.yml: publish mbrotli]
+    Manual --> Publish[release.yml: publish the workspace]
     Coverage --> Gate[100% function coverage and HTML artifact]
 ```
 
@@ -90,13 +90,16 @@ that gate. A violation requires a sufficient package version bump.
 ## Release publishing
 
 `release.yml` runs only on manual dispatch and refuses any ref that is not a
-`v*` tag. It checks that the tag equals `v` plus the `mbrotli` package version,
-then exchanges the job's GitHub OIDC token for a short-lived crates.io token
-with `rust-lang/crates-io-auth-action` and runs `cargo publish --package
-mbrotli`, which builds the packaged crate before uploading it. No registry
-token is stored in the repository. The job runs in the `release` environment,
-which must match the trusted publisher configured on crates.io. The
-development-only `mbrotli-ffi` and `google-brotli-ffi` crates are not published.
+`v*` tag. Every workspace member inherits its version from the root
+`[workspace.package]`; the job checks that the tag equals `v` plus the version
+of each publishable member, then exchanges the job's GitHub OIDC token for a
+short-lived crates.io token with `rust-lang/crates-io-auth-action` and runs
+`cargo publish --workspace`, which publishes `mbrotli` and then `mbrotli-ffi`
+in dependency order, building each packaged crate before uploading it. No
+registry token is stored in the repository. The job runs in the `release`
+environment, which must match the trusted publisher configured on crates.io
+for each published crate. The differential-test oracle `google-brotli-ffi` is
+`publish = false` and is skipped.
 
 ```mermaid
 sequenceDiagram
@@ -105,10 +108,10 @@ sequenceDiagram
     participant CIO as crates.io
     Maintainer->>GH: workflow_dispatch on a v* tag
     GH->>GH: fail unless ref is a v* tag
-    GH->>GH: fail unless tag == v + mbrotli version
+    GH->>GH: fail unless tag == v + version of every publishable member
     GH->>CIO: OIDC token (id-token: write)
     CIO-->>GH: short-lived publish token
-    GH->>CIO: cargo publish --package mbrotli
+    GH->>CIO: cargo publish --workspace (mbrotli, then mbrotli-ffi)
 ```
 
 ## Miri and AddressSanitizer

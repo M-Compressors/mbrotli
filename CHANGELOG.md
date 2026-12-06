@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Workspace-wide package metadata.** `version`, `edition`,
+  `rust-version`, `license`, `repository` and `homepage` live in the root
+  `[workspace.package]`, and `mbrotli`, `mbrotli-ffi` and `google-brotli-ffi`
+  inherit them; shared dependencies (`mbrotli`, `google-brotli-ffi`,
+  `fearless_simd`, `thiserror`, `borrowed-buf`, `hotpath`, `criterion`, `cc`)
+  come from `[workspace.dependencies]`. `mbrotli-ffi` now shares the
+  workspace version (0.2.4 becomes 0.5.23) and homepage;
+  `google-brotli-ffi` keeps the vendored library's license and homepage and
+  is marked `publish = false`.
+- **The release workflow publishes the workspace.** `cargo publish
+  --workspace` releases `mbrotli` and `mbrotli-ffi` together from one tag,
+  after checking the tag against every publishable member's version.
 - Update the optional `hotpath` profiling dependency to 0.32.0.
 
 ## [v0.5.23](https://github.com/M-Compressors/mbrotli/releases/tag/v0.5.23) - 2026-11-19

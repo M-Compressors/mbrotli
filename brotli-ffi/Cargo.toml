@@ -1,11 +1,16 @@
 [package]
 name = "google-brotli-ffi"
-version = "0.1.0"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 links = "brotli"
+# The vendored C library's own license and home, not the workspace's.
 license = "MIT"
 description = "Raw Rust FFI bindings to Google's Brotli C library"
 homepage = "https://github.com/google/brotli"
+repository.workspace = true
+# The differential-test oracle; `cargo publish --workspace` skips it.
+publish = false
 include = [
     "src/**",
     "build.rs",
@@ -27,4 +32,4 @@ include = [
 experimental = []
 
 [build-dependencies]
-cc = "1.2"
+cc.workspace = true
